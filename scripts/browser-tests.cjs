@@ -77,11 +77,13 @@ const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
  assert.equal(await page.locator('#chartFrame').evaluate(e=>e.style.height),height);
  // Day zero is a real cycle reading, and controls use numeric ranges.
  await page.goto(base+'Bitcoin_Cycle_Low.html');await page.evaluate(()=>SecretSatoshisChart.ready);
+ const maxDay=await page.evaluate(()=>SecretSatoshisChart.payload.x.at(-1));
+ const expectedTo=Math.min(365,maxDay),probeDay=Math.min(100,Math.max(1,Math.floor(expectedTo/2)));
  await page.locator('[data-range="365D"]').click();
- await page.waitForFunction(()=>SecretSatoshisChart.view.range().to===365);
- assert.deepEqual(await page.evaluate(()=>SecretSatoshisChart.view.range()),{from:0,to:365});
- const point=await page.evaluate(()=>{const r=document.querySelector('.chart-pane').getBoundingClientRect();return {x:r.x+SecretSatoshisChart.view.charts[0].timeScale().timeToCoordinate(100),y:r.y+150};});
- await page.mouse.move(point.x,point.y);await page.waitForTimeout(100);assert.equal(await page.locator('#reading-date').textContent(),'Day 100');
+ await page.waitForFunction(to=>SecretSatoshisChart.view.range().to===to,expectedTo);
+ assert.deepEqual(await page.evaluate(()=>SecretSatoshisChart.view.range()),{from:0,to:expectedTo});
+ const point=await page.evaluate(day=>{const r=document.querySelector('.chart-pane').getBoundingClientRect();return {x:r.x+SecretSatoshisChart.view.charts[0].timeScale().timeToCoordinate(day),y:r.y+150};},probeDay);
+ await page.mouse.move(point.x,point.y);await page.waitForTimeout(100);assert.equal(await page.locator('#reading-date').textContent(),`Day ${probeDay}`);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  await writeFile(join(artifacts,'timings.json'),JSON.stringify(timings,null,2));
  console.log('PASS controls, mobile panels, catalog HTTP embeds, exports; no browser exceptions or remote requests');

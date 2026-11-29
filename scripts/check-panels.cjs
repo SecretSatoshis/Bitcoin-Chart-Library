@@ -84,10 +84,11 @@ const http=require('node:http');
   await screenshot('desktop');
   // Zooming either panel must move the shared calendar; hover must update both.
   await page.locator('#chart').dispatchEvent('pointerdown');
-  await page.evaluate(()=>{const c=SecretSatoshisChart;c.view.charts[1].timeScale().setVisibleRange({from:'2025-01-01',to:'2026-01-01'});});
+  const zoom=await page.evaluate(()=>{const xs=SecretSatoshisChart.payload.x;const hasLive=xs.includes('2025-01-01')&&xs.includes('2026-01-01')&&xs.includes('2025-08-01');if(hasLive)return {from:'2025-01-01',to:'2026-01-01',probe:'2025-08-01'};return {from:xs[Math.floor(xs.length*0.15)],to:xs[Math.floor(xs.length*0.85)],probe:xs[Math.floor(xs.length*0.5)]};});
+  await page.evaluate(({from,to})=>{const c=SecretSatoshisChart;c.view.charts[1].timeScale().setVisibleRange({from,to});},zoom);
   await page.waitForTimeout(100);state=await panelState();assert.deepEqual(state.ranges[0],state.ranges[1]);
-  const point=await page.evaluate(()=>{const c=SecretSatoshisChart,r=c.view.nodes[0].getBoundingClientRect();return {x:r.x+c.view.charts[0].timeScale().timeToCoordinate('2025-08-01'),y:r.y+120};});
-  await page.mouse.move(point.x,point.y);assert.equal(await page.locator('#reading-date').textContent(),'2025-08-01');
+  const point=await page.evaluate(probe=>{const c=SecretSatoshisChart,r=c.view.nodes[0].getBoundingClientRect();return {x:r.x+c.view.charts[0].timeScale().timeToCoordinate(probe),y:r.y+120};},zoom.probe);
+  await page.mouse.move(point.x,point.y);assert.equal(await page.locator('#reading-date').textContent(),zoom.probe);
   await page.locator('#scale-left').selectOption('log');
   await page.locator('#series-metcalfe_value').click();
   const before=await panelState();
