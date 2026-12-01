@@ -11,4 +11,5 @@ EVENTS = [{'name': 'Halving',
  {'name': 'FTX Bankrupt', 'dates': ['2022-11-11']},
  {'name': 'Spot ETF Launch', 'dates': ['2024-01-11']},
  {'name': 'U.S. Strategic Bitcoin Reserve', 'dates': ['2025-03-06']},
- {'name': 'Strategy Sells Bitcoin', 'dates': ['2026-06-29']}]
+ {'name': 'Strategy Sells Bitcoin', 'dates': ['2026-06-29']},
+ {'name': 'Binance Hack', 'dates': ['2026-10-29']}]
